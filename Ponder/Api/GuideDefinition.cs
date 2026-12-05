@@ -1,9 +1,9 @@
 using System;
-using StellarStriderLib;
+using StellarWorks.API;
 
 namespace Ponder
 {
-    /// <summary>A standalone guide with its own identity, title and target SSLib parts.
+    /// <summary>A standalone guide with its own identity, title and target StellarWorks parts.
     /// Registration copies this definition.</summary>
     public sealed class GuideDefinition
     {
@@ -16,10 +16,10 @@ namespace Ponder
         {
             get; set;
         }
-        /// <summary>Full SSLib content keys (owner:part) for every part that offers this guide.
+        /// <summary>Full StellarWorks content keys (owner:part) for every part that offers this guide.
         /// Numeric/native targets are reserved for Ponder's bundled guides.</summary>
         public string[] Parts { get; set; } = Array.Empty<string>();
-        internal PartRef[] NativeParts
+        internal ContentId[] NativeParts
         {
             get; set;
         }

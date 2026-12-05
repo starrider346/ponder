@@ -5,11 +5,10 @@ using System.Linq;
 using Ponder.Core;
 using Ponder.Runtime;
 using Ships.Interface.Model.Parts;
-using Ships.Interface.Services;
 using Ships.Interface.Settings;
 using Ships.Parts.Gyroscope;
 using Ships.Parts.SignalDisplay;
-using StellarStriderLib;
+using StellarWorks.API;
 using TMPro;
 using UnityEngine;
 
@@ -32,13 +31,13 @@ namespace Ponder.Guides.ControlSeat
         private Bounds _advancedBounds;
         private Bounds _connectedBounds;
         private Bounds _builtInBounds;
-        internal void Build(PonderScene scene, PartRef basicRef, PartRef advancedRef)
+        internal void Build(PonderScene scene, ContentId basicRef, ContentId advancedRef)
         {
-            var parts = new PartSettingsProvider().GetAllPartSettings();
+            var parts = PreviewParts.All;
             PartSettings Native(string partName) => GuideParts.Find(parts, partName);
             var basic = scene.AddPart("basic_seat", basicRef);
             var advanced = scene.AddPart("advanced_seat", advancedRef);
-            var gyro = scene.AddPart("gyroscope", PartRef.Native(Native("Gyroscope").id), rotation: new Vector3(0, 180, 0));
+            var gyro = scene.AddPart("gyroscope", PreviewParts.NativeId(Native("Gyroscope").id), rotation: new Vector3(0, 180, 0));
             var displaySettings = Native("SignalDisplay");
             var floorSettings = GuideParts.IronFloor(parts);
             var floor = scene.CreateObject("floor");
@@ -50,7 +49,7 @@ namespace Ponder.Guides.ControlSeat
             {
                 for (var z = 1; z < 4; z++)
                 {
-                    var tile = scene.AddPart("floor_" + x + "_" + z, PartRef.Native(floorSettings.id));
+                    var tile = scene.AddPart("floor_" + x + "_" + z, PreviewParts.NativeId(floorSettings.id));
                     var local = BoundsOf(tile);
                     tile.transform.SetParent(floor.transform, false);
                     tile.transform.localPosition = new Vector3((x - 1.5f) * local.size.x - local.center.x, -local.max.y, (z - 1.5f) * local.size.z - local.center.z);
@@ -134,7 +133,7 @@ namespace Ponder.Guides.ControlSeat
             for (byte i = 0; i < 6; i++)
             {
                 var id = "output_" + i;
-                var display = scene.AddPart(id, PartRef.Native(displaySettings.id), rotation: new Vector3(0, 180, 0));
+                var display = scene.AddPart(id, PreviewParts.NativeId(displaySettings.id), rotation: new Vector3(0, 180, 0));
                 var advancedZ = scene.Root.transform.InverseTransformPoint(scene.GetSocket("advanced_seat", i).position).z;
                 var initialZ = i < 2 ? scene.Root.transform.InverseTransformPoint(scene.GetSocket("basic_seat", i).position).z : advancedZ;
                 Place(id, display, new Vector3(-1.25f, 0, initialZ), i < 2 ? ControlSeatGuideTimeline.ForwardStart : ControlSeatGuideTimeline.TranslationStart);

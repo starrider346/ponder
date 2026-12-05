@@ -3,7 +3,6 @@ using HarmonyLib;
 using Ponder.Core;
 using Ponder.Guides;
 using Ships.Interface.Settings;
-using StellarStriderLib;
 using TMPro;
 using UI.BuildMenu;
 using UI.Common;
@@ -47,7 +46,7 @@ namespace Ponder.Runtime
             try
             {
                 BuiltInGuides.Ensure(__0);
-                var guides = PonderRegistry.Find(__0.id);
+                var guides = PonderRegistry.Find(__0);
                 if (guides.Length == 0)
                 {
                     Hidden(__instance);
@@ -145,12 +144,12 @@ namespace Ponder.Runtime
             var keyboard = Keyboard.current;
             var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
             var typing = selected != null && (selected.GetComponent<TMP_InputField>() != null || selected.GetComponent<InputField>() != null);
-            var eligible = !GuideViewer.Opened && Application.isFocused && _owner.isActiveAndEnabled && _prompt.activeInHierarchy && StriderRegistry.WorldReady && !typing && keyboard != null;
+            var eligible = !GuideViewer.Opened && Application.isFocused && _owner.isActiveAndEnabled && _prompt.activeInHierarchy && Plugin.WorldReady && !typing && keyboard != null;
             var fired = Hold.Update(eligible ? _part : null, eligible && keyboard.zKey.isPressed, eligible && keyboard.zKey.wasPressedThisFrame, Time.unscaledDeltaTime);
             _fill.anchorMax = new Vector2(Hold.Progress, 1);
             if (fired)
             {
-                var guides = PonderRegistry.Find(_part.id);
+                var guides = PonderRegistry.Find(_part);
                 GuideViewer.Open(_owner, _part, guides, _font, _text);
             }
         }

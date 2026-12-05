@@ -1,22 +1,27 @@
 using System;
 using MelonLoader;
 using Ponder.Runtime;
+using StellarWorks.API;
+using StellarWorks.Gameplay;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(Ponder.Plugin), "Ponder", "1.0.0", "StriderDev")]
+[assembly: MelonInfo(typeof(Ponder.Plugin), "Ponder", "2.0.0", "StriderDev")]
 [assembly: MelonGame("CuriousOwlGames", "StellarDrive")]
-[assembly: MelonAdditionalDependencies("StellarStriderLib")]
+[assembly: MelonAdditionalDependencies("StellarWorks")]
 namespace Ponder
 {
     public sealed class Plugin : MelonMod
     {
+        private static ModContext _mod;
         private bool _ready;
+        internal static bool WorldReady => _mod?.World.Current?.State == WorldState.Loaded;
         public override void OnInitializeMelon()
         {
             PonderRegistry.MainThread();
             PonderRegistry.Create("ponder", typeof(Plugin).Assembly);
             try
             {
+                _mod = StellarWorksApi.RegisterMod("ponder");
                 BuildMenuHooks.Install(HarmonyInstance);
                 Application.focusChanged += GuideViewer.FocusChanged;
                 _ready = true;
@@ -57,6 +62,7 @@ namespace Ponder
         public override void OnDeinitializeMelon()
         {
             _ready = false;
+            _mod = null;
             Application.focusChanged -= GuideViewer.FocusChanged;
             GuideViewer.Close();
             BuildMenuHooks.Clear();

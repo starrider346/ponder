@@ -11,35 +11,30 @@ Basic Pilot Seat and Advanced Controls.
 
 ## Add the authoring API
 
-Use the latest stable SSLib and Ponder packages in your guide adapter project:
+Reference the StellarWorks package and `Ponder.dll` in your guide adapter project.
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="StellarStriderLib" Version="*" ExcludeAssets="runtime" />
-  <PackageReference Include="StellarDrivePonder" Version="*" ExcludeAssets="runtime" />
+  <PackageReference Include="StellarWorks" Version="1.0.1" ExcludeAssets="runtime" />
+  <Reference Include="Ponder" HintPath="$(PonderPath)" Private="false" />
 </ItemGroup>
 ```
 
-The package ID is `StellarDrivePonder`; its assembly name and C# namespace are
-`Ponder`. Target `netstandard2.1` and reference the game's Unity and MelonLoader
-assemblies separately with `Private=false`. These assemblies are not bundled
-with the package.
-
-`ExcludeAssets="runtime"` supplies compile references without copying the mod
-DLLs into your output. Players install the latest SSLib and Ponder runtime mods
-separately in the game's `Mods` folder. NuGet does not install runtime mods into
-the game.
+Set `PonderPath` to the path of `Ponder.dll`. Target `netstandard2.1` and
+reference the game's Unity and MelonLoader assemblies separately with
+`Private=false`. Players install StellarWorks and Ponder in the game's `Mods`
+folder.
 
 ## Keep Ponder optional
 
-Put guide registration and the Ponder package reference in a separate adapter
+Put guide registration and the Ponder reference in a separate adapter
 assembly. Embed that adapter in your main mod and load it only when Ponder is
 present. Declare the loader dependencies in your main mod:
 
 ```csharp
 using MelonLoader;
 
-[assembly: MelonAdditionalDependencies("StellarStriderLib")]
+[assembly: MelonAdditionalDependencies("StellarWorks")]
 [assembly: MelonOptionalDependencies("Ponder")]
 ```
 
@@ -50,7 +45,7 @@ available when Ponder is absent.
 ## Author a guide
 
 Register with `PonderRegistry.Create(modId, ownerAssembly).RegisterGuide(...)`
-on Unity's main thread during initialization, after registering your SSLib parts.
+on Unity's main thread during initialization, after registering your StellarWorks parts.
 A `GuideDefinition` contains a title, timed steps, a `BuildScene` callback and
 optional custom `Sample` callback. Its `Parts` array attaches the guide to stable
 SSLib content keys such as `example.mod:machine`.

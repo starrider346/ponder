@@ -18,6 +18,6 @@ namespace Ponder.Core
         }
 
         internal bool Contains(string key) => _entries.ContainsKey(key);
-        internal TGuide[] Find(ushort id, Func<TTarget, ushort?> resolve) => _entries.Values.Where(e => e.Targets.Any(t => resolve(t) == id)).Select(e => e.Guide).ToArray();
+        internal TGuide[] Find(TTarget target) => _entries.Values.Where(e => e.Targets.Contains(target)).Select(e => e.Guide).ToArray();
     }
 }

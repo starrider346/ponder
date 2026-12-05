@@ -1,5 +1,5 @@
+using Ponder.Runtime;
 using Ships.Interface.Settings;
-using StellarStriderLib;
 using UnityEngine;
 
 namespace Ponder.Guides
@@ -51,7 +51,7 @@ namespace Ponder.Guides
             {
                 for (var z = 0; z < 3; z++)
                 {
-                    var tile = scene.AddPart("floor_" + x + "_" + z, PartRef.Native(settings.id));
+                    var tile = scene.AddPart("floor_" + x + "_" + z, PreviewParts.NativeId(settings.id));
                     var local = BoundsOf(tile);
                     tile.transform.SetParent(floor.transform, false);
                     tile.transform.localPosition = new Vector3((x - 2) * local.size.x - local.center.x, -local.max.y, (z - 1) * local.size.z - local.center.z);

@@ -3,7 +3,6 @@ using System.Linq;
 using MelonLoader;
 using Ponder.Core;
 using Ships.Interface.Settings;
-using StellarStriderLib;
 using TMPro;
 using UI.BuildMenu;
 using UnityEngine;
@@ -92,7 +91,7 @@ namespace Ponder.Runtime
                 return;
             }
 
-            if (_owner == null || !_owner.isActiveAndEnabled || !StriderRegistry.WorldReady)
+            if (_owner == null || !_owner.isActiveAndEnabled || !Plugin.WorldReady)
             {
                 GuideViewer.Close();
                 return;

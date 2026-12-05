@@ -6,10 +6,9 @@ using Ponder.Core;
 using Ponder.Runtime;
 using Ships.Interface.Model.Parts;
 using Ships.Interface.Model.Parts.State;
-using Ships.Interface.Services;
 using Ships.Parts.Constant;
 using Ships.Parts.SignalDisplay;
-using StellarStriderLib;
+using StellarWorks.API;
 using TMPro;
 using UI.Interaction;
 using UnityEngine;
@@ -34,9 +33,9 @@ namespace Ponder.Guides.Constant
         private Bounds _assemblyBounds;
         private Bounds _editingBounds;
 
-        internal void Build(PonderScene scene, PartRef constantRef)
+        internal void Build(PonderScene scene, ContentId constantRef)
         {
-            var parts = new PartSettingsProvider().GetAllPartSettings();
+            var parts = PreviewParts.All;
             var displaySettings = parts.Where(p => p.name.IndexOf(':') < 0 && (p.name == "SignalDisplay" || p.internalStateClass == nameof(SignalDisplayState) || p.internalStateClass?.Split(',')[0].Trim().EndsWith("." + nameof(SignalDisplayState), StringComparison.Ordinal) == true)).OrderBy(p => p.name == "SignalDisplay" ? 0 : 1).ThenBy(p => p.id).FirstOrDefault() ?? throw new InvalidOperationException("The native Signal Display part is unavailable.");
             var floorSettings = GuideParts.IronFloor(parts);
             var floor = scene.CreateObject("floor");
@@ -44,7 +43,7 @@ namespace Ponder.Guides.Constant
             const int floorTiles = 1;
             for (var i = 0; i < floorTiles; i++)
             {
-                var tile = scene.AddPart("floor_" + i, PartRef.Native(floorSettings.id));
+                var tile = scene.AddPart("floor_" + i, PreviewParts.NativeId(floorSettings.id));
                 tile.transform.SetParent(floor.transform, false);
                 var tileBounds = LocalBounds(tile);
                 var offset = new Vector3((i - (floorTiles - 1) * .5f) * tileBounds.size.x - tileBounds.center.x, -tileBounds.max.y, -tileBounds.center.z);
@@ -65,7 +64,7 @@ namespace Ponder.Guides.Constant
             scene.Show("floor", ConstantGuideTimeline.FloorStart);
             scene.Move("floor", new Vector3(0, -.85f, 0), Vector3.zero, ConstantGuideTimeline.FloorStart, ConstantGuideTimeline.FloorDuration);
             var constant = scene.AddPart("constant", constantRef);
-            var display = scene.AddPart("signal_display", PartRef.Native(displaySettings.id));
+            var display = scene.AddPart("signal_display", PreviewParts.NativeId(displaySettings.id));
             _constantBounds = LocalBounds(constant);
             var displayBounds = LocalBounds(display);
             const float gap = .28f;
@@ -103,7 +102,8 @@ namespace Ponder.Guides.Constant
             }
 
             CreateCaret();
-            if (!StriderRegistry.TryGetPart(constantRef, out var constantSettings))
+            var constantSettings = PreviewParts.Find(constantRef);
+            if (constantSettings == null)
             {
                 throw new InvalidOperationException("Constant is unavailable.");
             }

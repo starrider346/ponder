@@ -5,14 +5,13 @@ using System.Linq;
 using Ponder.Core;
 using Ponder.Runtime;
 using Ships.Interface.Model.Parts;
-using Ships.Interface.Services;
 using Ships.Interface.Settings;
 using Ships.Parts.ChemicalThruster;
 using Ships.Parts.Common.Gauge;
 using Ships.Parts.Constant;
 using Ships.Parts.FluidValve;
 using Ships.Parts.FuelTank;
-using StellarStriderLib;
+using StellarWorks.API;
 using TMPro;
 using UnityEngine;
 
@@ -31,17 +30,17 @@ namespace Ponder.Guides.Thruster
         private Bounds _assemblyBounds;
         private Bounds _controlBounds;
         private Vector3 _thrusterPosition;
-        internal void Build(PonderScene scene, PartRef reference)
+        internal void Build(PonderScene scene, ContentId reference)
         {
-            var parts = new PartSettingsProvider().GetAllPartSettings();
+            var parts = PreviewParts.All;
             PartSettings Native(string partName) => GuideParts.Find(parts, partName);
             var thruster = scene.AddPart("thruster", reference);
             var tankSettings = Native("FluidTank");
-            var fuel = scene.AddPart("fuel_source", PartRef.Native(tankSettings.id), rotation: new Vector3(0, -90, 0));
-            var oxygen = scene.AddPart("oxygen_source", PartRef.Native(tankSettings.id), rotation: new Vector3(0, -90, 0));
-            var valve = scene.AddPart("valve", PartRef.Native(Native("FluidValve").id), rotation: new Vector3(0, 90, 0));
+            var fuel = scene.AddPart("fuel_source", PreviewParts.NativeId(tankSettings.id), rotation: new Vector3(0, -90, 0));
+            var oxygen = scene.AddPart("oxygen_source", PreviewParts.NativeId(tankSettings.id), rotation: new Vector3(0, -90, 0));
+            var valve = scene.AddPart("valve", PreviewParts.NativeId(Native("FluidValve").id), rotation: new Vector3(0, 90, 0));
             var constantSettings = Native("Constant");
-            var constant = scene.AddPart("constant", PartRef.Native(constantSettings.id), rotation: new Vector3(0, 180, 0));
+            var constant = scene.AddPart("constant", PreviewParts.NativeId(constantSettings.id), rotation: new Vector3(0, 180, 0));
             var floorSettings = GuideParts.IronFloor(parts);
             var floor = GuideGeometry.CreateFloor(scene, floorSettings, out var floorBounds);
             floor.SetActive(false);

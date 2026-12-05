@@ -5,14 +5,13 @@ using System.Linq;
 using Ponder.Core;
 using Ponder.Runtime;
 using Ships.Interface.Model.Parts;
-using Ships.Interface.Services;
 using Ships.Interface.Settings;
 using Ships.Parts.ChemicalThruster;
 using Ships.Parts.Common.Gauge;
 using Ships.Parts.EthanolDistiller;
 using Ships.Parts.FuelTank;
 using Ships.Parts.SignalDisplay;
-using StellarStriderLib;
+using StellarWorks.API;
 using TMPro;
 using UnityEngine;
 
@@ -33,9 +32,9 @@ namespace Ponder.Guides.FluidTank
         private Bounds _assemblyBounds;
         private Vector3 _initialTankPosition;
         private float _introYaw;
-        internal void Build(PonderScene scene, PartRef reference)
+        internal void Build(PonderScene scene, ContentId reference)
         {
-            var parts = new PartSettingsProvider().GetAllPartSettings();
+            var parts = PreviewParts.All;
             PartSettings Native(string partName) => GuideParts.Find(parts, partName);
             var tank = scene.AddPart("tank", reference, rotation: new Vector3(0, -90, 0));
             var distillerSettings = Native("EthanolDistiller");
@@ -46,9 +45,9 @@ namespace Ponder.Guides.FluidTank
             floor.SetActive(false);
             scene.Show("floor", FluidTankGuideTimeline.IntroEnd);
             scene.Move("floor", Vector3.down * .85f, Vector3.zero, FluidTankGuideTimeline.IntroEnd, .4f);
-            var distiller = scene.AddPart("distiller", PartRef.Native(distillerSettings.id));
-            var thruster = scene.AddPart("thruster", PartRef.Native(thrusterSettings.id));
-            var display = scene.AddPart("signal_display", PartRef.Native(displaySettings.id));
+            var distiller = scene.AddPart("distiller", PreviewParts.NativeId(distillerSettings.id));
+            var thruster = scene.AddPart("thruster", PreviewParts.NativeId(thrusterSettings.id));
+            var display = scene.AddPart("signal_display", PreviewParts.NativeId(displaySettings.id));
             void Land(string id, GameObject part, Vector3 position, float start, bool initiallyHidden)
             {
                 position.y = -BoundsOf(part).min.y + .004f;

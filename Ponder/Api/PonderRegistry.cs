@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
 using Ponder.Core;
-using StellarStriderLib;
+using Ponder.Runtime;
+using Ships.Interface.Settings;
 
 namespace Ponder
 {
@@ -11,7 +12,7 @@ namespace Ponder
     public static class PonderRegistry
     {
         private static readonly Dictionary<string, GuideRegistry> Owners = new(StringComparer.Ordinal);
-        internal static readonly GuideCatalog<PartRef, RegisteredGuide> Catalog = new();
+        internal static readonly GuideCatalog<string, RegisteredGuide> Catalog = new();
         private static int _thread;
         internal static void MainThread()
         {
@@ -58,15 +59,15 @@ namespace Ponder
             }
         }
 
-        internal static RegisteredGuide[] Find(ushort id)
+        internal static RegisteredGuide[] Find(PartSettings part)
         {
             MainThread();
-            if (!StriderRegistry.WorldReady)
+            if (part == null || !Plugin.WorldReady)
             {
                 return Array.Empty<RegisteredGuide>();
             }
 
-            return Catalog.Find(id, reference => StriderRegistry.TryGetPart(reference, out var part) ? part.id : (ushort?)null);
+            return Catalog.Find(PreviewParts.Key(part));
         }
     }
 }

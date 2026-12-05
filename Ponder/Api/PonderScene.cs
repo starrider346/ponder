@@ -7,7 +7,7 @@ using Ships.Interface.Model.Parts;
 using Ships.Interface.Services;
 using Ships.Interface.Settings;
 using Ships.Parts.Common.Model;
-using StellarStriderLib;
+using StellarWorks.API;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -35,13 +35,14 @@ namespace Ponder
             _annotations = new SceneAnnotations(this);
         }
 
-        /// <summary>Add a native or SSLib part's visual preview. No ship, state or network object is created.</summary>
-        public GameObject AddPart(string id, PartRef part, Vector3 position = default, Vector3 rotation = default)
+        /// <summary>Add a native or StellarWorks part's visual preview. No ship, state or network object is created.</summary>
+        public GameObject AddPart(string id, ContentId part, Vector3 position = default, Vector3 rotation = default)
         {
             ValidateObjectCreation(id);
-            if (!StriderRegistry.TryGetPart(part, out var settings))
+            var settings = PreviewParts.Find(part);
+            if (settings == null)
             {
-                throw new ArgumentException("Preview part is unavailable: " + id);
+                throw new ArgumentException("Preview part is unavailable: " + part);
             }
 
             var instancer = ServiceLocator.GetService<IShipPartInstancer>();
@@ -182,7 +183,7 @@ namespace Ponder
         }
 
         /// <summary>Transfer a newly created material, mesh or texture to the scene for disposal.
-        /// Never pass shared game assets or SSLib's cached assets.</summary>
+        /// Never pass shared game assets or StellarWorks' cached assets.</summary>
         public T Own<T>(T asset)
             where T : Object
         {
